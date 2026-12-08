@@ -1,0 +1,19 @@
+{
+  "name": "@gatepass/ingress",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "dev": "node --watch --env-file-if-exists=../../.env src/server.ts"
+  },
+  "dependencies": {
+    "@gatepass/db": "*",
+    "@gatepass/shared": "*",
+    "@hono/node-server": "^2.1.11",
+    "hono": "^5.0.0"
+  }
+}

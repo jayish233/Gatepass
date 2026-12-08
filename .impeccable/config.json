@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "app/gatepass.css"
+        ],
+        "createdAt": "2026-12-08T12:35:37.240Z",
+        "reason": "Landing headline gradient is specified in docs/Gatepass dashboard.html, which the user asked to implement."
+      }
+    ]
+  }
+}

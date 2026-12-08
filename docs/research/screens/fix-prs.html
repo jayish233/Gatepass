@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gatepass — Fix PRs</title>
+<style>
+  :root {
+    --background: #0A0A0A;
+    --card: #171717;
+    --muted: #262626;
+    --muted-foreground: #A1A1A1;
+    --border: rgba(255, 255, 255, 0.1);
+    --foreground: #FAFAFA;
+    --primary: #E5E5E5;
+    --primary-foreground: #171717;
+    --sidebar: #171717;
+    --blocker: #F87171;
+    --warning: #FBBF24;
+    --info: #60A5FA;
+    --pass: #4ADE80;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: Geist, "Geist Sans", Inter, system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono {
+    font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  a { color: inherit; text-decoration: none; }
+  .shell { min-height: 900px; display: flex; }
+  .sidebar {
+    width: 256px;
+    flex-shrink: 0;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 8px;
+  }
+  .brand-meta { display: flex; flex-direction: column; flex-grow: 1; }
+  .brand-meta strong { font-weight: 600; }
+  .brand-meta small { font-size: 12px; color: var(--muted-foreground); }
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav-kicker { font-size: 12px; color: var(--muted-foreground); padding: 6px 8px; }
+  .nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 36px;
+    padding: 0 8px;
+    border-radius: 6px;
+    color: #D4D4D4;
+  }
+  .nav a.active {
+    background: var(--muted);
+    color: var(--foreground);
+    font-weight: 500;
+  }
+  .nav-count {
+    margin-left: auto;
+    font-size: 12px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  .nav a.active .nav-count { background: #404040; }
+  .plan-card {
+    margin-top: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--background);
+  }
+  .plan-bar { height: 6px; border-radius: 999px; background: var(--muted); overflow: hidden; }
+  .plan-bar > span { display: block; width: 100%; height: 100%; background: var(--primary); border-radius: 999px; }
+  .user-row { display: flex; align-items: center; gap: 10px; padding: 8px; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 8px; background: #404040;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600;
+  }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    height: 56px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 24px;
+  }
+  .icon-btn {
+    width: 32px; height: 32px; border-radius: 6px; border: 0;
+    background: transparent; color: var(--foreground);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .divider { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.15); }
+  .crumbs { display: flex; align-items: center; gap: 8px; }
+  .crumbs span { color: var(--muted-foreground); }
+  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .search-box {
+    display: flex; align-items: center; gap: 8px; height: 36px; width: 260px;
+    padding: 0 10px; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04); color: var(--muted-foreground);
+  }
+  .search-box input {
+    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+    color: var(--foreground); font-family: inherit; font-size: 14px;
+  }
+  .kbd { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: var(--muted); }
+  .btn-outline {
+    height: 36px; padding: 0 14px; border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.15); background: transparent;
+    color: var(--foreground); font-family: inherit; font-size: 14px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary {
+    height: 36px; padding: 0 14px; border-radius: 8px; border: 0;
+    background: var(--primary); color: var(--primary-foreground);
+    font-family: inherit; font-size: 14px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .content {
+    padding: 24px;
+    max-width: 1280px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .page-head h1 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.4px; }
+  .page-head p { margin: 4px 0 0; color: var(--muted-foreground); }
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .tabs {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--muted);
+  }
+  .tab {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 6px;
+    border: 0;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-family: inherit;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab.active {
+    background: var(--background);
+    color: var(--foreground);
+    font-weight: 500;
+  }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    font-weight: 500;
+    text-align: left;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 18px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: 0; }
+  .pr-title { font-weight: 500; display: block; }
+  .pr-branch { font-size: 13px; color: var(--muted-foreground); }
+  .badge-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #D4D4D4;
+  }
+  .badge-sem {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .badge-pass { background: rgba(74, 222, 128, 0.15); color: var(--pass); }
+  .badge-blocker { background: rgba(248, 113, 113, 0.15); color: var(--blocker); }
+  .badge-pending { background: var(--muted); color: #D4D4D4; }
+  .summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted-foreground);
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="4" y="4" width="56" height="56" rx="16" fill="#FAFAFA"/>
+        <path d="M40 20.5A14 14 0 1 0 46 32H36" fill="none" stroke="#0A0A0A" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="40" cy="20.5" r="4.5" fill="#0A0A0A"/>
+        <circle cx="36" cy="32" r="4.5" fill="#4ADE80" stroke="#0A0A0A" stroke-width="3"/>
+      </svg>
+      <div class="brand-meta">
+        <strong>Gatepass</strong>
+        <small>jayish · Personal</small>
+      </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A1A1A1" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg>
+    </div>
+
+    <nav class="nav">
+      <span class="nav-kicker">Platform</span>
+      <a href="#">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        Overview
+      </a>
+      <a href="#">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        Repositories
+      </a>
+      <a href="#">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>
+        Scans
+      </a>
+      <a href="#" class="active">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/></svg>
+        Fix PRs
+        <span class="nav-count">2</span>
+      </a>
+      <a href="#">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10v4M8 12H3"/></svg>
+        Rules
+      </a>
+      <a href="#">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </a>
+    </nav>
+
+    <div class="plan-card">
+      <span style="font-weight:500">Free plan</span>
+      <span style="font-size:12px;color:var(--muted-foreground)">1 of 1 private repo used</span>
+      <div class="plan-bar"><span></span></div>
+    </div>
+
+    <div class="user-row">
+      <div class="avatar">JS</div>
+      <div style="display:flex;flex-direction:column">
+        <span style="font-weight:500">Jayish S.</span>
+        <span style="font-size:12px;color:var(--muted-foreground)">@jayish</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn" aria-label="Toggle sidebar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+      </button>
+      <div class="divider"></div>
+      <div class="crumbs">
+        <span>Gatepass</span>
+        <span>/</span>
+        <span>Fix PRs</span>
+      </div>
+      <div class="top-actions">
+        <label class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input placeholder="Search repos, scans, rules…">
+          <span class="mono kbd">⌘K</span>
+        </label>
+        <button class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg>
+          Re-scan
+        </button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="page-head">
+        <div>
+          <h1>Fix PRs</h1>
+          <p>Deterministic pull requests opened on <span class="mono" style="color:var(--foreground)">gatepass/fix-*</span> branches. Marked Verified when repository CI passes.</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="Filter by CI status">
+          <button class="tab active" role="tab" aria-selected="true">All <span style="color:var(--muted-foreground)">4</span></button>
+          <button class="tab" role="tab" aria-selected="false">Pending <span>1</span></button>
+          <button class="tab" role="tab" aria-selected="false">Verified <span>2</span></button>
+          <button class="tab" role="tab" aria-selected="false">Failed <span>1</span></button>
+        </div>
+        <label class="search-box" style="width:260px;background:transparent">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input placeholder="Filter pull requests…">
+        </label>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Pull request</th>
+              <th>Repository</th>
+              <th>Rule</th>
+              <th>State</th>
+              <th>CI status</th>
+              <th>Opened</th>
+              <th style="text-align:right">GitHub</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <span class="pr-title">#27 Bump targetSdk with a review note</span>
+                <span class="mono pr-branch">gatepass/fix-AND-TARGET-SDK-c3d4e5f</span>
+              </td>
+              <td><a href="#">jayish/nutriscan</a></td>
+              <td><span class="mono" style="font-size:13px">AND-TARGET-SDK</span></td>
+              <td><span class="badge-outline">Open</span></td>
+              <td>
+                <span class="badge-sem badge-pending">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  Pending
+                </span>
+              </td>
+              <td style="color:var(--muted-foreground)">Dec 7</td>
+              <td style="text-align:right"><a href="#" style="color:var(--muted-foreground);font-size:13px">View PR ↗</a></td>
+            </tr>
+            <tr>
+              <td>
+                <span class="pr-title">#39 Declare a foreground service type</span>
+                <span class="mono pr-branch">gatepass/fix-AND-FGS-TYPE-91aa02b</span>
+              </td>
+              <td><a href="#">jayish/fuelcrew</a></td>
+              <td><span class="mono" style="font-size:13px">AND-FGS-TYPE</span></td>
+              <td><span class="badge-outline">Open</span></td>
+              <td>
+                <span class="badge-sem badge-blocker">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>
+                  Failed
+                </span>
+              </td>
+              <td style="color:var(--muted-foreground)">Dec 6</td>
+              <td style="text-align:right"><a href="#" style="color:var(--muted-foreground);font-size:13px">View PR ↗</a></td>
+            </tr>
+            <tr>
+              <td>
+                <span class="pr-title">#42 Add a privacy manifest skeleton</span>
+                <span class="mono pr-branch">gatepass/fix-IOS-PRIVACY-MANIFEST-a1b2c3d</span>
+              </td>
+              <td><a href="#">jayish/fuelcrew</a></td>
+              <td><span class="mono" style="font-size:13px">IOS-PRIVACY-MANIFEST</span></td>
+              <td><span class="badge-outline">Merged</span></td>
+              <td>
+                <span class="badge-sem badge-pass">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                  Verified
+                </span>
+              </td>
+              <td style="color:var(--muted-foreground)">Dec 5</td>
+              <td style="text-align:right"><a href="#" style="color:var(--muted-foreground);font-size:13px">View PR ↗</a></td>
+            </tr>
+            <tr>
+              <td>
+                <span class="pr-title">#18 Remove cleartext traffic from release</span>
+                <span class="mono pr-branch">gatepass/fix-X-DEBUG-FLAGS-b2c3d4e</span>
+              </td>
+              <td><a href="#">jayish/flokpath</a></td>
+              <td><span class="mono" style="font-size:13px">X-DEBUG-FLAGS</span></td>
+              <td><span class="badge-outline">Merged</span></td>
+              <td>
+                <span class="badge-sem badge-pass">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                  Verified
+                </span>
+              </td>
+              <td style="color:var(--muted-foreground)">Dec 4</td>
+              <td style="text-align:right"><a href="#" style="color:var(--muted-foreground);font-size:13px">View PR ↗</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="summary-row">
+        <span>Showing 4 of 4 fix pull requests · Gatepass never pushes directly to your default branch</span>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

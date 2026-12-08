@@ -1,0 +1,5 @@
+name: app
+dependencies:
+  flutter:
+    sdk: flutter
+  geolocator: ^13.0.0

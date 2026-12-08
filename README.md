@@ -1,36 +1,111 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gatepass
 
-## Getting Started
+**Gatepass** is a full-stack web application for managing access passes and authentication. It provides a secure way to handle user identities, OAuth authentication, and access control across multiple applications.
 
-First, run the development server:
+## What is the website about?
+
+Gatepass is a modern, full-stack application that manages user authentication and access passes. It features:
+
+- **OAuth authentication** via providers like Google, GitHub, and Apple
+- **Role-based access control** using middleware and rules
+- **Multi-tenant support** with organization isolation
+- **Session management** with secure cookie handling
+- **API endpoints** for authentication flows and user management
+- **Database layer** with Prisma ORM and PostgreSQL
+
+The platform serves as a central authentication hub that can be integrated into other applications, providing ready-to-use auth flows and user management capabilities.
+
+## How to set up the website?
+
+### Prerequisites
+
+- Node.js 22 or higher
+- PostgreSQL database
+- npm, yarn, or pnpm
+
+### Installation
+
+1. **Clone the repository**
+
+   ```bash
+   git clone https://github.com/your-org/gatepass.git
+   cd gatepass
+   ```
+
+2. **Install dependencies**
+
+   ```bash
+   npm install
+   # or
+   pnpm install
+   ```
+
+3. **Set up environment variables**
+
+   Copy the example environment file and configure your settings:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Edit `.env` with your configuration:
+
+   ```env
+   DATABASE_URL="postgresql://user:password@localhost:5432/gatepass"
+   NEXT_PUBLIC_APP_URL="http://localhost:3000"
+   AUTH_SECRET="your-secret-key"
+   AUTH_GOOGLE_ID="your-google-client-id"
+   AUTH_GOOGLE_SECRET="your-google-client-secret"
+   # ... other provider configs
+   ```
+
+4. **Set up the database**
+
+   ```bash
+   npx prisma generate
+   npx prisma migrate deploy
+   ```
+
+5. **Start the development server**
+
+   ```bash
+   npm run dev
+   ```
+
+   The application will be available at `http://localhost:3000`.
+
+### Available Scripts
+
+| Script | Description |
+|--------|-------------|
+| `npm run dev` | Start the development server |
+| `npm run build` | Build the application for production |
+| `npm run start` | Start the production server |
+| `npm run lint` | Run ESLint |
+| `npm run test` | Run Vitest test suite |
+
+### Development Workspaces
+
+This project uses npm workspaces. Individual packages can be developed using:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev:api   # Start the API app
+npm run dev:worker   # Start the worker app
+npm run dev:ingress   # Start the ingress app
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Why is this website useful?
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Unified Authentication**: Provides a single auth system that can be shared across multiple applications, eliminating the need to implement auth in each project separately.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **OAuth Integration**: Easy setup for Google, GitHub, and Apple authentication with minimal configuration.
 
-## Learn More
+- **Organizational Support**: Built-in multi-tenant architecture allows you to manage multiple organizations or teams within a single instance.
 
-To learn more about Next.js, take a look at the following resources:
+- **Secure by Default**: Follows security best practices including secure cookie handling, CSRF protection, and session management.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Extensible Architecture**: Plugin-based design with separate packages for DB, rules, GitHub integration, and shared utilities makes it easy to extend or customize.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Modern Tech Stack**: Built with Next.js 16, Hono API framework, Prisma ORM, and React 19, ensuring performance and maintainability.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Open Source**: Free to use, modify, and extend for your own projects and organizations.

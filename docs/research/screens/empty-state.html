@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gatepass — Empty state</title>
+<style>
+  :root {
+    --background: #0A0A0A;
+    --card: #171717;
+    --muted: #262626;
+    --muted-foreground: #A1A1A1;
+    --border: rgba(255, 255, 255, 0.1);
+    --foreground: #FAFAFA;
+    --primary: #E5E5E5;
+    --primary-foreground: #171717;
+    --sidebar: #171717;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: Geist, "Geist Sans", Inter, system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono {
+    font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  a { color: inherit; text-decoration: none; }
+  .shell { min-height: 900px; display: flex; }
+  .sidebar {
+    width: 256px;
+    flex-shrink: 0;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; }
+  .brand-meta { display: flex; flex-direction: column; flex-grow: 1; }
+  .brand-meta strong { font-weight: 600; }
+  .brand-meta small { font-size: 12px; color: var(--muted-foreground); }
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav-kicker { font-size: 12px; color: var(--muted-foreground); padding: 6px 8px; }
+  .nav a {
+    display: flex; align-items: center; gap: 10px; height: 36px;
+    padding: 0 8px; border-radius: 6px; color: #D4D4D4;
+  }
+  .nav a.active { background: var(--muted); color: var(--foreground); font-weight: 500; }
+  .plan-card {
+    margin-top: auto; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--background);
+  }
+  .plan-bar { height: 6px; border-radius: 999px; background: var(--muted); overflow: hidden; }
+  .plan-bar > span { display: block; width: 0%; height: 100%; background: var(--primary); border-radius: 999px; }
+  .user-row { display: flex; align-items: center; gap: 10px; padding: 8px; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 8px; background: #404040;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600;
+  }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    height: 56px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px; padding: 0 24px;
+  }
+  .icon-btn {
+    width: 32px; height: 32px; border-radius: 6px; border: 0;
+    background: transparent; color: var(--foreground);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .divider { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.15); }
+  .crumbs { display: flex; align-items: center; gap: 8px; }
+  .crumbs span { color: var(--muted-foreground); }
+  .content {
+    padding: 24px;
+    max-width: 1280px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .page-head h1 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.4px; }
+  .empty-card {
+    max-width: 520px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .empty-card p {
+    margin: 0;
+    color: var(--foreground);
+  }
+  .btn-primary {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 0;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="4" y="4" width="56" height="56" rx="16" fill="#FAFAFA"/>
+        <path d="M40 20.5A14 14 0 1 0 46 32H36" fill="none" stroke="#0A0A0A" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="40" cy="20.5" r="4.5" fill="#0A0A0A"/>
+        <circle cx="36" cy="32" r="4.5" fill="#4ADE80" stroke="#0A0A0A" stroke-width="3"/>
+      </svg>
+      <div class="brand-meta">
+        <strong>Gatepass</strong>
+        <small>jayish · Personal</small>
+      </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A1A1A1" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg>
+    </div>
+
+    <nav class="nav">
+      <span class="nav-kicker">Platform</span>
+      <a href="#" class="active">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        Overview
+      </a>
+      <a href="#">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        Repositories
+      </a>
+      <a href="#">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>
+        Scans
+      </a>
+      <a href="#">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/></svg>
+        Fix PRs
+      </a>
+      <a href="#">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3M12 19H3M14 3v4M16 17v4M21 12h-9M21 19h-5M21 5h-7M8 10v4M8 12H3"/></svg>
+        Rules
+      </a>
+      <a href="#">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
+      </a>
+    </nav>
+
+    <div class="plan-card">
+      <span style="font-weight:500">Free plan</span>
+      <span style="font-size:12px;color:var(--muted-foreground)">0 of 1 private repo used</span>
+      <div class="plan-bar"><span></span></div>
+    </div>
+
+    <div class="user-row">
+      <div class="avatar">JS</div>
+      <div style="display:flex;flex-direction:column">
+        <span style="font-weight:500">Jayish S.</span>
+        <span style="font-size:12px;color:var(--muted-foreground)">@jayish</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn" aria-label="Toggle sidebar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+      </button>
+      <div class="divider"></div>
+      <div class="crumbs">
+        <span>Gatepass</span>
+        <span>/</span>
+        <span>Overview</span>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="page-head">
+        <h1>Overview</h1>
+      </div>
+
+      <div class="empty-card">
+        <p>No repositories are connected yet—install Gatepass on a mobile repository to run your first store-readiness scan.</p>
+        <a href="#" class="btn-primary">Install on a repository</a>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "@gatepass/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "dev": "node --watch --env-file-if-exists=../../.env src/server.ts"
+  },
+  "dependencies": {
+    "@auth/core": "^0.41.3",
+    "@gatepass/db": "*",
+    "@gatepass/rules": "*",
+    "@gatepass/shared": "*",
+    "@hono/auth-js": "^1.1.2",
+    "@hono/node-server": "^2.1.11",
+    "hono": "^5.0.0"
+  }
+}
