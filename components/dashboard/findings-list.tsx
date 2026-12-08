@@ -1,6 +1,6 @@
 "use client"
 
-import { announcePending } from "@/components/dashboard/pending"
+import { announce } from "@/components/dashboard/pending"
 import { SeverityBadge } from "@/components/severity-badge"
 import {
   Accordion,
@@ -25,8 +25,9 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card"
-import { requestDismiss, requestFixPr } from "@/lib/api"
+import { requestDismiss, requestFixPr } from "@/lib/actions"
 import type { Finding, Severity } from "@/lib/contract"
+import { useRouter } from "next/navigation"
 
 const order: Severity[] = ["blocker", "warning", "info"]
 const headings: Record<Severity, string> = {
@@ -36,6 +37,7 @@ const headings: Record<Severity, string> = {
 }
 
 export function FindingsList({ findings }: { findings: Finding[] }) {
+  const router = useRouter()
   if (findings.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">This scan has no open findings.</p>
@@ -92,7 +94,7 @@ export function FindingsList({ findings }: { findings: Finding[] }) {
                         {finding.fixAvailable ? (
                           <Button
                             onClick={() => {
-                              void requestFixPr(finding.ruleId).then(announcePending)
+                              void announce(requestFixPr(finding.id))
                             }}
                           >
                             Open fix PR
@@ -106,15 +108,15 @@ export function FindingsList({ findings }: { findings: Finding[] }) {
                             <AlertDialogHeader>
                               <AlertDialogTitle>Dismiss this finding?</AlertDialogTitle>
                               <AlertDialogDescription>
-                                Marks {finding.ruleId} as not an issue once the backend
-                                is connected. Until then the finding stays open.
+                                Marks {finding.ruleId} in {finding.file} as not an issue.
+                                Later scans keep it dismissed.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
                               <AlertDialogCancel>Cancel</AlertDialogCancel>
                               <AlertDialogAction
                                 onClick={() => {
-                                  void requestDismiss(finding.ruleId).then(announcePending)
+                                  void announce(requestDismiss(finding.id)).then((ok) => ok && router.refresh())
                                 }}
                               >
                                 Dismiss

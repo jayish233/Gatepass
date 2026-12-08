@@ -1,47 +1,39 @@
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { InstallButton } from "@/components/dashboard/install-button";
 import { PageSkeleton } from "@/components/dashboard/page-skeleton";
-import { RepoBoard } from "@/components/gatepass/overview";
-import { assertReady, readView } from "@/lib/view";
+import { RepoTable } from "@/components/dashboard/repo-table";
+import { getRepos } from "@/lib/api";
 import { Suspense } from "react";
 
 export const metadata = { title: "Repositories" };
 
-export default function ReposRoute({
-  searchParams,
-}: {
-  searchParams: Promise<{ view?: string | string[] }>;
-}) {
+export default function ReposRoute() {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <ReposPage searchParams={searchParams} />
+      <ReposPage />
     </Suspense>
   );
 }
 
-async function ReposPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ view?: string | string[] }>;
-}) {
-  const view = await readView(searchParams);
-  assertReady(view);
-  if (view === "empty") {
-    return (
-      <EmptyState
-        message="No repositories are installed yet."
-        action={<InstallButton />}
-      />
-    );
-  }
-
+async function ReposPage() {
+  const repos = await getRepos();
   return (
     <>
       <div>
         <h1>Repositories</h1>
-        <p className="gp-lead">Five connected repositories. Private repos count against the free plan.</p>
+        <p className="gp-lead">
+          {repos.length} connected {repos.length === 1 ? "repository" : "repositories"}.
+        </p>
       </div>
-      <RepoBoard />
+      <RepoTable
+        repos={repos}
+        empty={
+          <EmptyState
+            message="No repositories are installed yet."
+            action={<InstallButton />}
+          />
+        }
+      />
     </>
   );
 }

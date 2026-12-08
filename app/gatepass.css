@@ -52,6 +52,16 @@
   padding: 8px;
 }
 
+.gp-user {
+  margin-top: auto;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .gp-brand span,
 .gp-user span {
   display: flex;
@@ -86,39 +96,6 @@
   background: var(--panel-2);
   color: var(--ink);
   font-weight: 500;
-}
-
-.gp-count {
-  margin-left: auto;
-  border-radius: 999px;
-  background: var(--panel-2);
-  padding: 1px 8px;
-  font-size: 12px;
-}
-
-.gp-plan {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #0a0a0a;
-  padding: 12px;
-}
-
-.gp-meter {
-  height: 6px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--panel-2);
-}
-
-.gp-meter span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: #e5e5e5;
 }
 
 .gp-avatar {

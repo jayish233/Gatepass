@@ -1,23 +1,17 @@
 # Contract gaps — for Cursor
 
-The backend serves every route listed in `lib/contract.ts` from `apps/api` (Hono, port 8790). `packages/shared` re-exports `lib/contract.ts`, so the two can't drift. Additions live in `packages/shared/src/api.ts`. Copy them into `lib/contract.ts` when you switch `lib/api.ts` off the mocks.
+The backend serves every route listed in `lib/contract.ts` from `apps/api` (Hono, port 8790). `packages/shared` re-exports `lib/contract.ts`, so the two can't drift.
 
-## Wiring
+## Status: connected (2026-12-08)
 
-- **Proxy `/api/*` to `apps/api`.** Add a rewrite in `next.config.ts`, for example `{ source: "/api/:path*", destination: "http://localhost:8790/api/:path*" }`. Use an env var for the production origin. Auth.js cookies and `/api/auth/*` then share the dashboard's origin.
-- **Sign in.** `requestSignIn()` should send the browser to `/api/auth/signin/github`. Session JSON is at `/api/auth/session`. Sign out is `POST /api/auth/signout`.
-- **401.** Every `/api/*` route returns 401 without a session. Show the login screen.
-- **404 for other people's data.** IDs outside the user's installations return 404, not 403.
+The dashboard no longer reads mocks. What changed:
 
-## Missing types
-
-| Gap | What the API does | Proposed contract change |
-|---|---|---|
-| `ActionResult.state` is only `"pending"` | Re-scan and fix PR return `202 { state: "pending" }`. Dismiss and the two saves finish in the request and return `200 { state: "done" }`. | `state: "pending" \| "done"` (`ApiActionResult`) |
-| No body for `PUT /api/rules` | `{ repoId: string, failThreshold: Severity, rules: { ruleId, enabled, severityOverride: Severity \| null }[] }` | Add `SaveRulesRequest`. `requestSaveRules(repoFullName, failThreshold)` needs `repoId` and the rule list. |
-| No body for `PUT /api/settings` | `{ installationId: string, notificationEmail: string, prComments: boolean }`. The email may be `""`. | Add `SaveSettingsRequest`. |
-| `POST /api/repos/:id/rescan` takes a repo **id** | `requestRescan(repoFullName)` passes a full name. | Pass `repo.id`. |
-| `POST /api/findings/:id/*` takes a finding **id** | `requestFixPr(ruleId)` and `requestDismiss(ruleId)` pass a rule id. | Pass `finding.id`. Fix PR returns 422 when `fixAvailable` is false. |
+- `next.config.ts` rewrites `/api/*` to `API_ORIGIN` (default `http://localhost:8790`), so Auth.js cookies share the dashboard's origin. Set `AUTH_URL` on the API to the dashboard origin.
+- `lib/api.ts` is server-only: it reads from `API_ORIGIN` with the visitor's cookie. 401 redirects to `/login`, 404 returns `null`.
+- `lib/actions.ts` holds the browser actions. They take a repo **id** or finding **id**. Sign-in and sign-out POST a form with the Auth.js CSRF token.
+- `lib/contract.ts` now has `ActionResult.state: "pending" | "done"`, `SaveRulesRequest` and `SaveSettingsRequest`. `packages/shared/src/api.ts` was removed.
+- Install and uninstall link to GitHub (`NEXT_PUBLIC_GITHUB_APP_SLUG`, `uninstallUrl()`).
+- The `?view=empty|error` previews and `lib/mock` are gone. Empty states come from real data.
 
 ## Behaviour the UI should know
 

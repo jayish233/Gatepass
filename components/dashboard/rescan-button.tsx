@@ -1,21 +1,15 @@
 "use client"
 
-import { announcePending } from "@/components/dashboard/pending"
+import { announce } from "@/components/dashboard/pending"
 import { Button } from "@/components/ui/button"
-import { requestRescan } from "@/lib/api"
+import { requestRescan } from "@/lib/actions"
 import { RefreshCw } from "lucide-react"
 
-export function RescanButton({
-  repoFullName,
-  label = "Re-scan",
-}: {
-  repoFullName: string
-  label?: string
-}) {
+export function RescanButton({ repoId, label = "Re-scan" }: { repoId: string; label?: string }) {
   return (
     <Button
       onClick={() => {
-        void requestRescan(repoFullName).then(announcePending)
+        void announce(requestRescan(repoId))
       }}
     >
       <RefreshCw />

@@ -1,10 +1,10 @@
 "use client"
 
 import { CommandMenu } from "@/components/dashboard/command-menu"
-import { announcePending } from "@/components/dashboard/pending"
+import { announce } from "@/components/dashboard/pending"
 import { Mark } from "@/components/gatepass/mark"
-import { requestRescan } from "@/lib/api"
-import { overviewRepos } from "@/lib/showcase"
+import { installUrl, requestRescan, requestSignOut } from "@/lib/actions"
+import type { Repo } from "@/lib/contract"
 import {
   BookOpen,
   GitPullRequest,
@@ -16,12 +16,13 @@ import {
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState } from "react"
+import { toast } from "sonner"
 
 const nav = [
   { href: "/overview", label: "Overview", icon: LayoutDashboard },
   { href: "/repos", label: "Repositories", icon: BookOpen },
   { href: "/scans", label: "Scans", icon: ScanSearch },
-  { href: "/fix-prs", label: "Fix PRs", icon: GitPullRequest, count: "3" },
+  { href: "/fix-prs", label: "Fix PRs", icon: GitPullRequest },
   { href: "/rules", label: "Rules", icon: SlidersHorizontal },
   { href: "/settings", label: "Settings", icon: Settings },
 ]
@@ -35,26 +36,20 @@ const crumbs: Record<string, string> = {
   settings: "Settings",
 }
 
-export function GateShell({ children }: { children: React.ReactNode }) {
+export function GateShell({
+  accountLogin,
+  repos,
+  children,
+}: {
+  accountLogin: string | null
+  repos: Repo[]
+  children: React.ReactNode
+}) {
   const pathname = usePathname()
   const [collapsed, setCollapsed] = useState(false)
   const [open, setOpen] = useState(false)
   const parts = pathname.split("/").filter(Boolean)
   const section = crumbs[parts[0]] ?? "Overview"
-  const repos = overviewRepos.map((repo) => ({
-    id: repo.name,
-    installationId: "1",
-    fullName: `${repo.owner}/${repo.name}`,
-    defaultBranch: "main",
-    platforms: ["flutter" as const],
-    enabled: true,
-    failThreshold: "blocker" as const,
-    score: repo.score,
-    openBlockers: repo.blockers,
-    lastScanAt: null,
-    lastScanId: null,
-    lastScanStatus: null,
-  }))
 
   return (
     <div className={collapsed ? "gp collapsed" : "gp"}>
@@ -63,7 +58,7 @@ export function GateShell({ children }: { children: React.ReactNode }) {
           <Mark />
           <span>
             <strong>Gatepass</strong>
-            <small>jayish · Personal</small>
+            <small>{accountLogin ?? "Not installed"}</small>
           </span>
         </div>
         <nav className="gp-nav">
@@ -77,25 +72,23 @@ export function GateShell({ children }: { children: React.ReactNode }) {
               <Link key={item.href} href={item.href} className={active ? "active" : undefined}>
                 <Icon size={16} aria-hidden />
                 {item.label}
-                {item.count ? <span className="gp-count">{item.count}</span> : null}
               </Link>
             )
           })}
         </nav>
-        <div className="gp-plan">
-          <strong>Free plan</strong>
-          <small className="gp-kicker">1 of 1 private repo used</small>
-          <div className="gp-meter" aria-hidden>
-            <span style={{ width: "100%" }} />
-          </div>
-        </div>
-        <Link href="/login" className="gp-user">
-          <span className="gp-avatar">JS</span>
+        <button
+          type="button"
+          className="gp-user"
+          onClick={() => {
+            void requestSignOut().catch((error: Error) => toast.error(error.message))
+          }}
+        >
+          <span className="gp-avatar">{(accountLogin ?? "?").slice(0, 2).toUpperCase()}</span>
           <span>
-            <strong>Jayish S.</strong>
-            <small>@jayish</small>
+            <strong>{accountLogin ? `@${accountLogin}` : "Signed in"}</strong>
+            <small>Sign out</small>
           </span>
-        </Link>
+        </button>
       </aside>
       <div className="gp-main">
         <header className="gp-top">
@@ -129,14 +122,19 @@ export function GateShell({ children }: { children: React.ReactNode }) {
               type="button"
               className="gp-btn"
               onClick={() => {
-                void requestRescan("all repositories").then(announcePending)
+                void announce(
+                  Promise.all(repos.map((repo) => requestRescan(repo.id))).then(() => ({
+                    state: "pending" as const,
+                    message: `Re-scan queued for ${repos.length} ${repos.length === 1 ? "repository" : "repositories"}.`,
+                  })),
+                )
               }}
             >
               Re-scan all
             </button>
-            <Link href="/repos" className="gp-btn-solid">
+            <a href={installUrl} className="gp-btn-solid">
               Add repository
-            </Link>
+            </a>
           </div>
         </header>
         <div className="gp-body">{children}</div>

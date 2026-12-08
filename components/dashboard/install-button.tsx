@@ -1,23 +1,10 @@
-"use client"
-
-import { announcePending } from "@/components/dashboard/pending"
 import { Button } from "@/components/ui/button"
-import type { ActionResult } from "@/lib/contract"
-
-const pendingInstall: ActionResult = {
-  state: "pending",
-  message:
-    "Install is pending. The backend is not connected, so no GitHub App installation was started.",
-}
+import { installUrl } from "@/lib/actions"
 
 export function InstallButton() {
   return (
-    <Button
-      onClick={() => {
-        announcePending(pendingInstall)
-      }}
-    >
-      Install on a repository
+    <Button asChild>
+      <a href={installUrl}>Install on a repository</a>
     </Button>
   )
 }

@@ -1,68 +1,32 @@
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { InstallButton } from "@/components/dashboard/install-button";
 import { PageSkeleton } from "@/components/dashboard/page-skeleton";
-import { overviewRepos, statusLabel } from "@/lib/showcase";
-import { assertReady, readView } from "@/lib/view";
-import Link from "next/link";
+import { ScanTable } from "@/components/dashboard/scan-table";
+import { getScans } from "@/lib/api";
 import { Suspense } from "react";
 
 export const metadata = { title: "Scans" };
 
-export default function ScansRoute({
-  searchParams,
-}: {
-  searchParams: Promise<{ view?: string | string[] }>;
-}) {
+export default function ScansRoute() {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <ScansPage searchParams={searchParams} />
+      <ScansPage />
     </Suspense>
   );
 }
 
-async function ScansPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ view?: string | string[] }>;
-}) {
-  const view = await readView(searchParams);
-  assertReady(view);
-  if (view === "empty") {
-    return <EmptyState message="No scans have run yet." action={<InstallButton />} />;
-  }
-
+async function ScansPage() {
+  const scans = await getScans();
   return (
     <>
       <div>
         <h1>Scans</h1>
-        <p className="gp-lead">Latest check on each connected repository.</p>
+        <p className="gp-lead">Every scan across your connected repositories, newest first.</p>
       </div>
-      <section className="gp-card" style={{ overflow: "auto" }}>
-        <table className="gp-table">
-          <thead>
-            <tr>
-              <th>Repository</th>
-              <th>Commit</th>
-              <th>When</th>
-              <th>Check</th>
-            </tr>
-          </thead>
-          <tbody>
-            {overviewRepos.map((repo) => (
-              <tr key={repo.sha}>
-                <td>
-                  <Link href={repo.name === "flokpath" ? "/scans/scan_flok" : repo.href}>{repo.name}</Link>
-                </td>
-                <td className="mono">{repo.sha}</td>
-                <td className="gp-note">{repo.when}</td>
-                <td>
-                  <span className={`gp-pill ${repo.status}`}>{statusLabel[repo.status]}</span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <ScanTable
+        scans={scans}
+        empty={<EmptyState message="No scans have run yet." action={<InstallButton />} />}
+      />
     </>
   );
 }

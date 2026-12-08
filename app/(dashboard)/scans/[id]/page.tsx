@@ -1,4 +1,3 @@
-import { FlokScan } from "@/components/gatepass/scan-detail";
 import { FindingsList } from "@/components/dashboard/findings-list";
 import { PageSkeleton } from "@/components/dashboard/page-skeleton";
 import { RescanButton } from "@/components/dashboard/rescan-button";
@@ -36,7 +35,6 @@ export default function ScanRoute({
 
 async function ScanPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (id === "scan_flok") return <FlokScan />;
   const detail = await getScan(id);
   if (!detail) notFound();
   const { scan, repo, findings, log } = detail;
@@ -57,7 +55,7 @@ async function ScanPage({ params }: { params: Promise<{ id: string }> }) {
           </p>
           <CheckStatusBadge status={scan.status} failing={failing} />
         </div>
-        <RescanButton repoFullName={repo.fullName} />
+        <RescanButton repoId={repo.id} />
       </div>
       {scan.status === "running" || scan.status === "queued" ? (
         <div className="flex flex-col gap-2">

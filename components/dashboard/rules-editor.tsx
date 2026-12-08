@@ -1,6 +1,6 @@
 "use client"
 
-import { announcePending } from "@/components/dashboard/pending"
+import { announce } from "@/components/dashboard/pending"
 import { SeverityBadge } from "@/components/severity-badge"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -21,8 +21,9 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { requestSaveRules } from "@/lib/api"
-import type { ConfiguredRule, FailThreshold, RulePlatform, Severity } from "@/lib/contract"
+import { requestSaveRules } from "@/lib/actions"
+import type { ConfiguredRule, FailThreshold, Repo, RulePlatform, Severity } from "@/lib/contract"
+import { useRouter } from "next/navigation"
 import { useState } from "react"
 
 const platforms: { id: RulePlatform; label: string }[] = [
@@ -32,14 +33,17 @@ const platforms: { id: RulePlatform; label: string }[] = [
 ]
 
 export function RulesEditor({
-  repoFullName,
+  repo,
+  repos,
   failThreshold,
   rules,
 }: {
-  repoFullName: string
+  repo: Repo
+  repos: Repo[]
   failThreshold: FailThreshold
   rules: ConfiguredRule[]
 }) {
+  const router = useRouter()
   const [threshold, setThreshold] = useState<FailThreshold>(failThreshold)
   const [rows, setRows] = useState(rules)
 
@@ -52,25 +56,52 @@ export function RulesEditor({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <label className="flex flex-col gap-2 text-sm">
-          Fail the check at
-          <Select
-            value={threshold}
-            onValueChange={(value) => setThreshold(value as FailThreshold)}
-          >
-            <SelectTrigger className="w-44">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="blocker">Blocker</SelectItem>
-              <SelectItem value="warning">Warning</SelectItem>
-              <SelectItem value="info">Info</SelectItem>
-            </SelectContent>
-          </Select>
-        </label>
+        <div className="flex flex-wrap gap-4">
+          <label className="flex flex-col gap-2 text-sm">
+            Repository
+            <Select value={repo.id} onValueChange={(id) => router.push(`/rules?repo=${id}`)}>
+              <SelectTrigger className="w-64">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {repos.map((item) => (
+                  <SelectItem key={item.id} value={item.id}>
+                    {item.fullName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </label>
+          <label className="flex flex-col gap-2 text-sm">
+            Fail the check at
+            <Select
+              value={threshold}
+              onValueChange={(value) => setThreshold(value as FailThreshold)}
+            >
+              <SelectTrigger className="w-44">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="blocker">Blocker</SelectItem>
+                <SelectItem value="warning">Warning</SelectItem>
+                <SelectItem value="info">Info</SelectItem>
+              </SelectContent>
+            </Select>
+          </label>
+        </div>
         <Button
           onClick={() => {
-            void requestSaveRules(repoFullName, threshold).then(announcePending)
+            void announce(
+              requestSaveRules({
+                repoId: repo.id,
+                failThreshold: threshold,
+                rules: rows.map(({ id, enabled, severityOverride }) => ({
+                  ruleId: id,
+                  enabled,
+                  severityOverride,
+                })),
+              }),
+            )
           }}
         >
           Save rules

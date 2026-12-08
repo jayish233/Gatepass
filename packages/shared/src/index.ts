@@ -2,7 +2,6 @@ import type { Severity } from "./contract.ts"
 
 export type * from "./contract.ts"
 export type * from "./jobs.ts"
-export type * from "./api.ts"
 export { log } from "./log.ts"
 
 /** Must match the dashboard: 100 − (blockers × 20 + warnings × 5), floored at 0. */

@@ -147,9 +147,24 @@ export type SettingsResponse = {
   prComments: boolean
 }
 
+/** "pending" when the work is queued (re-scan, fix PR); "done" when it finished inside the request. */
 export type ActionResult = {
-  state: "pending"
+  state: "pending" | "done"
   message: string
+}
+
+/** Body of PUT /api/rules. */
+export type SaveRulesRequest = {
+  repoId: string
+  failThreshold: FailThreshold
+  rules: { ruleId: string; enabled: boolean; severityOverride: Severity | null }[]
+}
+
+/** Body of PUT /api/settings. An empty email turns notifications off. */
+export type SaveSettingsRequest = {
+  installationId: string
+  notificationEmail: string
+  prComments: boolean
 }
 
 /**

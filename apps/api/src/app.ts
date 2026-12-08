@@ -1,7 +1,7 @@
 import { Hono, type Context } from "hono"
 import { enqueue, eq, findings, installations, repos, ruleSettings, type Db } from "@gatepass/db"
 import { allRules, getRule } from "@gatepass/rules"
-import type { ApiActionResult, SaveRulesRequest, SaveSettingsRequest, Severity } from "@gatepass/shared"
+import type { ActionResult, SaveRulesRequest, SaveSettingsRequest, Severity } from "@gatepass/shared"
 import {
   findingInScope,
   getOverview,
@@ -20,8 +20,8 @@ type Env = { Variables: { scope: Scope } }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const SEVERITIES = new Set<string>(["blocker", "warning", "info"])
 const RULE_IDS = new Set(allRules.map((r) => r.id))
-const pending = (message: string): ApiActionResult => ({ state: "pending", message })
-const done = (message: string): ApiActionResult => ({ state: "done", message })
+const pending = (message: string): ActionResult => ({ state: "pending", message })
+const done = (message: string): ActionResult => ({ state: "done", message })
 const numericId = (v: string | undefined) => (v && /^\d+$/.test(v) ? Number(v) : undefined)
 
 /** Dashboard API matching lib/contract.ts. Every handler reads and writes only inside the caller's scope. */

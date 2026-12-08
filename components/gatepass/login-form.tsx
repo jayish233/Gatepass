@@ -9,19 +9,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { installUrl, requestSignIn } from "@/lib/actions"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 
 export function LoginForm() {
-  const router = useRouter()
-
-  function enterDashboard(event?: React.FormEvent<HTMLFormElement>) {
-    event?.preventDefault()
-    router.push("/overview")
-  }
-
   return (
     <div className="flex min-h-svh w-full items-center justify-center bg-muted p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
@@ -37,29 +29,14 @@ export function LoginForm() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form className="flex flex-col gap-4" onSubmit={enterDashboard}>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="m@example.com" required autoComplete="email" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center">
-                  <Label htmlFor="password">Password</Label>
-                  <a href="#password" className="ml-auto text-sm underline-offset-4 hover:underline">
-                    Forgot your password?
-                  </a>
-                </div>
-                <Input id="password" type="password" required autoComplete="current-password" />
-              </div>
-              <Button type="submit" size="lg" className="w-full">
-                Login
-              </Button>
+            <div className="flex flex-col gap-4">
               <Button
                 type="button"
-                variant="outline"
                 size="lg"
                 className="w-full"
-                onClick={() => enterDashboard()}
+                onClick={() => {
+                  void requestSignIn().catch((error: Error) => toast.error(error.message))
+                }}
               >
                 <svg viewBox="0 0 24 24" aria-hidden className="size-4">
                   <path
@@ -71,11 +48,11 @@ export function LoginForm() {
               </Button>
               <p className="text-center text-sm text-muted-foreground">
                 Don&apos;t have an account?{" "}
-                <Link href="/overview" className="underline underline-offset-4">
+                <a href={installUrl} className="underline underline-offset-4">
                   Install free
-                </Link>
+                </a>
               </p>
-            </form>
+            </div>
           </CardContent>
         </Card>
       </div>

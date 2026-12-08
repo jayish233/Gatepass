@@ -1,24 +1,13 @@
 "use client"
 
-import { announcePending } from "@/components/dashboard/pending"
+import { announce } from "@/components/dashboard/pending"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
-import { requestSaveSettings, requestUninstall } from "@/lib/api"
+import { requestSaveSettings, uninstallUrl } from "@/lib/actions"
 import type { SettingsResponse } from "@/lib/contract"
 import { TriangleAlert } from "lucide-react"
 import { useState } from "react"
@@ -69,7 +58,13 @@ export function SettingsForm({ settings }: { settings: SettingsResponse }) {
           </div>
           <Button
             onClick={() => {
-              void requestSaveSettings().then(announcePending)
+              void announce(
+                requestSaveSettings({
+                  installationId: installation.id,
+                  notificationEmail: email.trim(),
+                  prComments,
+                }),
+              )
             }}
           >
             Save settings
@@ -80,32 +75,14 @@ export function SettingsForm({ settings }: { settings: SettingsResponse }) {
         <TriangleAlert />
         <AlertTitle>Danger zone</AlertTitle>
         <AlertDescription>
-          Uninstall removes Gatepass from this GitHub account after the backend is connected.
+          Uninstalling happens on GitHub. It stops checks on every repository in this account.
         </AlertDescription>
         <div className="pt-3">
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant="destructive">Uninstall</Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Uninstall Gatepass?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This asks the backend to remove the installation. Nothing is removed until that service is connected.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={() => {
-                    void requestUninstall().then(announcePending)
-                  }}
-                >
-                  Uninstall
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          <Button variant="destructive" asChild>
+            <a href={uninstallUrl(installation)} target="_blank" rel="noreferrer">
+              Uninstall on GitHub
+            </a>
+          </Button>
         </div>
       </Alert>
     </div>

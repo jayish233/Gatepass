@@ -1,6 +1,9 @@
 import { PageSkeleton } from "@/components/dashboard/page-skeleton";
 import { RescanButton } from "@/components/dashboard/rescan-button";
-import { overviewRepos, scoreClass, statusLabel } from "@/lib/showcase";
+import { ScanTable } from "@/components/dashboard/scan-table";
+import { getRepo, getScans } from "@/lib/api";
+import { formatWhen } from "@/lib/format";
+import { scoreClass } from "@/lib/showcase";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -32,19 +35,21 @@ async function RepoPage({
   params: Promise<{ owner: string; name: string }>;
 }) {
   const { owner, name } = await params;
-  const repo = overviewRepos.find((item) => item.owner === owner && item.name === name);
+  const repo = await getRepo(owner, name);
   if (!repo) notFound();
+  const scans = await getScans(repo.id);
 
   return (
     <>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
         <div>
-          <h1>{repo.name}</h1>
+          <h1>{repo.fullName}</h1>
           <p className="gp-lead">
-            {repo.owner} · {repo.stack} · main · {repo.sha} · {repo.when}
+            {repo.platforms.join(", ") || "No platform detected"} · {repo.defaultBranch} ·{" "}
+            {repo.lastScanAt ? `scanned ${formatWhen(repo.lastScanAt)}` : "not scanned yet"}
           </p>
         </div>
-        <RescanButton repoFullName={`${repo.owner}/${repo.name}`} />
+        <RescanButton repoId={repo.id} />
       </div>
       <section className="gp-stats">
         <article className="gp-stat">
@@ -52,23 +57,22 @@ async function RepoPage({
           <b className={`mono ${scoreClass(repo.score)}`}>{repo.score}</b>
         </article>
         <article className="gp-stat">
-          <header>Open findings</header>
-          <b className="mono">
-            {repo.blockers}
-            <span> blockers</span>
-          </b>
-          <span className="gp-note">{repo.warnings} warnings</span>
+          <header>Open blockers</header>
+          <b className="mono">{repo.openBlockers}</b>
+          <span className="gp-note">Fails the check at {repo.failThreshold}</span>
         </article>
         <article className="gp-stat">
-          <header>Check</header>
-          <span className={`gp-pill ${repo.status}`}>{statusLabel[repo.status]}</span>
+          <header>Latest scan</header>
+          {repo.lastScanId ? (
+            <Link href={`/scans/${repo.lastScanId}`} className="gp-btn-solid" style={{ width: "fit-content" }}>
+              Open latest scan
+            </Link>
+          ) : (
+            <span className="gp-note">Push a commit or re-scan to start one.</span>
+          )}
         </article>
       </section>
-      {repo.name === "flokpath" ? (
-        <Link href="/scans/scan_flok" className="gp-btn-solid" style={{ width: "fit-content" }}>
-          Open latest scan
-        </Link>
-      ) : null}
+      <ScanTable scans={scans} empty={<p className="gp-note">No scans for this repository yet.</p>} />
     </>
   );
 }

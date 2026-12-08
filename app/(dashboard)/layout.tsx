@@ -1,8 +1,9 @@
 import { PageSkeleton } from "@/components/dashboard/page-skeleton";
 import { GateShell } from "@/components/gatepass/shell";
+import { getShell } from "@/lib/api";
 import { Suspense } from "react";
 
-export default async function DashboardLayout({
+export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -17,7 +18,16 @@ export default async function DashboardLayout({
         </div>
       }
     >
-      <GateShell>{children}</GateShell>
+      <Shell>{children}</Shell>
     </Suspense>
+  );
+}
+
+async function Shell({ children }: { children: React.ReactNode }) {
+  const { accountLogin, repos } = await getShell();
+  return (
+    <GateShell accountLogin={accountLogin} repos={repos}>
+      {children}
+    </GateShell>
   );
 }
