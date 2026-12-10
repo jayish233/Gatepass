@@ -1,6 +1,8 @@
-# Anti Gravity — research and design
+# Anti Gravity — research, and the rules Claude left
 
-You own research and visual gaps. Do not write application code, backend code, or edit `app/`, `components/`, or `lib/`.
+You still own research and visual gaps. Claude is gone, so you also finish the rule work that was waiting on `docs/research/guidelines.md`.
+
+Do not edit `app/`, `components/`, or `lib/`. Do not change `apps/ingress`, `apps/worker`, `apps/api`, `packages/db`, `packages/github`, or `packages/shared`. Those belong to OpenCode. Your code lives in `packages/rules`.
 
 Read `docs/PRD.md`, `docs/design.md`, `docs/architecture.md`, and `docs/Gatepass dashboard.html` before you start.
 
@@ -18,7 +20,7 @@ Verify every launch rule in PRD §5.3 against Apple's and Google's current publi
 - date you checked it
 - wording that should change, or "none"
 
-Claude Code must copy guideline text and URLs from this file. Do not invent policy from memory.
+Copy guideline name, canonical URL, and check date from this file into the rule modules yourself. Do not invent policy from memory.
 
 ### 2. Comp vs spec
 
@@ -59,6 +61,20 @@ Answer PRD §10 in `docs/research/open-questions.md` as recommendations only:
 - Is an assisted-fix LLM in the MVP? If yes, which provider?
 - Which repos should be the first beta?
 
+## 7. Finish the rules Claude left
+
+`docs/research/guidelines.md` is already written. The rule files still say `TODO(guideline)`, and four launch rules are not implemented. Do this in `packages/rules` only.
+
+1. On every existing rule file, replace `TODO(guideline)` with the name, URL, and `// Verified against public docs: 2026-12-08` from the guidelines table. Apply the wording notes in that file, including `MIN_TARGET_SDK` 36 for `AND-TARGET-SDK`, the extra required-reason category on `IOS-PRIVACY-MANIFEST`, and the Play policy URL on `AND-EXACT-ALARM`.
+2. Add these rules, one file each, with `fixtures/<RULE-ID>/positive/` and `negative/` and a test for both. `detect` and `fix` stay pure: no network, no `Date.now()`, no randomness. Default severity is `warning`.
+   - `IOS-ACCOUNT-DELETE`
+   - `IOS-LOGIN-SERVICES`
+   - `IOS-IAP-EXTERNAL`
+   - `AND-DATA-SAFETY`
+3. Run `npm test -w packages/rules`.
+
+OpenCode reviews the diff. Do not push fixes to a default branch, and do not store customer source beyond a finding snippet.
+
 ## Out of scope
 
-Rule detectors, database schema, dashboard components, and GitHub App setup.
+Dashboard components, GitHub App setup, ingress, the worker, and the database. OpenCode owns those.

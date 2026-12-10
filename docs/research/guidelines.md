@@ -2,7 +2,7 @@
 
 Verified against Apple Developer and Google Play / Android public documentation on **2026-12-08**.
 
-Claude Code should copy the **guideline name**, **canonical URL**, and **check date** verbatim from this table into `packages/rules/src/rules/` and remove the `TODO(guideline)` comments.
+AntiGravity copies the **guideline name**, **canonical URL**, and **check date** verbatim from this table into `packages/rules/src/rules/` and removes the `TODO(guideline)` comments. See `docs/assignments/antigravity.md`.
 
 | Rule ID | Guideline name | Canonical URL | Date checked | Wording that should change |
 |---|---|---|---|---|
